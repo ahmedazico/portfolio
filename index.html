@@ -1,0 +1,1263 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Portfolio">
+<meta name="theme-color" content="#257de0">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<title>Portfolio Dashboard</title>
+<style>
+/* ---------- tokens (light / dark selected separately; data-theme toggle wins both ways) ---------- */
+:root{
+  color-scheme: light;
+  --page:#f3f4f6; --surface:#ffffff; --surface-2:#f7f8fa; --hover:#f1f3f6;
+  --ink:#191919; --ink-2:#666666; --ink-3:#8a8f98;
+  --line:#e7e7e7; --axis:#c2c2c2; --ring:rgba(11,11,11,0.08);
+  --accent:#257de0; --accent-wash:rgba(37,125,224,0.10);
+  --up:#006c10; --down:#c42b2c; --up-mark:#008a17; --down-mark:#ec4647;
+  --up-bg:rgba(0,138,23,0.10); --down-bg:rgba(236,70,71,0.10);
+  --neutral-mark:#c2c2c2;
+  --s1:#257de0; --s2:#f47230; --s3:#00b894; --s4:#f2a600; --s5:#ee7fac; --s6:#008a17; --s7:#6a4ce2; --s8:#ec4647;
+  --shadow:0 1px 2px rgba(16,24,40,0.04), 0 1px 3px rgba(16,24,40,0.06);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    color-scheme: dark;
+    --page:#0b0b0b; --surface:#191919; --surface-2:#202020; --hover:#232323;
+    --ink:#efefef; --ink-2:#9c9c9c; --ink-3:#7a7a7a;
+    --line:#303030; --axis:#474747; --ring:rgba(255,255,255,0.08);
+    --accent:#338ced; --accent-wash:rgba(51,140,237,0.12);
+    --up:#53c556; --down:#eb6263; --up-mark:#0aac23; --down-mark:#eb6263;
+    --up-bg:rgba(10,172,35,0.14); --down-bg:rgba(235,98,99,0.14);
+    --neutral-mark:#474747;
+    --s1:#338ced; --s2:#e76624; --s3:#00a888; --s4:#d28e05; --s5:#e24d8b; --s6:#0aac23; --s7:#9887ef; --s8:#eb6263;
+    --shadow:none;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme: dark;
+  --page:#0b0b0b; --surface:#191919; --surface-2:#202020; --hover:#232323;
+  --ink:#efefef; --ink-2:#9c9c9c; --ink-3:#7a7a7a;
+  --line:#303030; --axis:#474747; --ring:rgba(255,255,255,0.08);
+  --accent:#338ced; --accent-wash:rgba(51,140,237,0.12);
+  --up:#53c556; --down:#eb6263; --up-mark:#0aac23; --down-mark:#eb6263;
+  --up-bg:rgba(10,172,35,0.14); --down-bg:rgba(235,98,99,0.14);
+  --neutral-mark:#474747;
+  --s1:#338ced; --s2:#e76624; --s3:#00a888; --s4:#d28e05; --s5:#e24d8b; --s6:#0aac23; --s7:#9887ef; --s8:#eb6263;
+  --shadow:none;
+}
+
+/* ---------- base ---------- */
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--page);color:var(--ink);font:14px/1.5 system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1320px;margin:0 auto;padding:20px 24px 40px}
+.hidden{display:none !important}
+.num{direction:ltr;unicode-bidi:isolate}
+.tab{font-variant-numeric:tabular-nums}
+.up{color:var(--up)} .down{color:var(--down)} .muted{color:var(--ink-2)}
+bdi{unicode-bidi:isolate}
+
+/* ---------- buttons & inputs ---------- */
+.btn{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--surface);color:var(--ink);
+  padding:7px 12px;border-radius:9px;cursor:pointer;font:inherit;font-size:13px;line-height:1.2;white-space:nowrap}
+.btn:hover{background:var(--hover)}
+.btn:focus-visible,.seg button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.primary:hover{filter:brightness(1.08)}
+.btn.ghost{background:transparent;border-color:transparent}
+.btn.ghost:hover{background:var(--hover)}
+.btn.danger{color:var(--down)}
+.btn.sm{padding:4px 9px;font-size:12px;border-radius:7px}
+.btn.icon{padding:7px;width:34px;justify-content:center}
+.btn svg{width:16px;height:16px;flex:none}
+.spin svg{animation:spin 0.9s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+input,select,textarea{font:inherit;color:var(--ink);background:var(--surface-2);border:1px solid var(--line);border-radius:8px;padding:7px 9px}
+.seg{display:inline-flex;background:var(--surface-2);border:1px solid var(--line);border-radius:9px;padding:2px}
+.seg button{border:0;background:transparent;color:var(--ink-2);font:inherit;font-size:12px;padding:4px 10px;border-radius:7px;cursor:pointer}
+.seg button.on{background:var(--surface);color:var(--ink);box-shadow:var(--shadow)}
+
+/* ---------- top bar ---------- */
+.top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px}
+.brand{display:flex;align-items:center;gap:12px}
+.logo{width:38px;height:38px;border-radius:11px;background:var(--accent);display:grid;place-items:center;color:#fff}
+.logo svg{width:20px;height:20px}
+.brand h1{font-size:19px;margin:0;font-weight:650;letter-spacing:-0.01em}
+.brand .sub{font-size:12px;color:var(--ink-2)}
+.actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.filepill{display:inline-flex;align-items:center;gap:7px;font-size:12px;color:var(--ink-2);background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:5px 11px 5px 7px;max-width:340px}
+.filepill .txt{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dot{width:8px;height:8px;border-radius:50%;flex:none;background:var(--ink-3)}
+.dot.ok{background:var(--up-mark)} .dot.bad{background:#fbb315}
+.menu{position:relative}
+.menu .pop{position:absolute;inset-inline-end:0;top:calc(100% + 6px);background:var(--surface);border:1px solid var(--line);border-radius:12px;
+  box-shadow:0 8px 24px rgba(0,0,0,0.14);padding:6px;min-width:220px;z-index:30;display:flex;flex-direction:column}
+.menu .pop button{justify-content:flex-start;border:0;width:100%}
+
+/* ---------- cards ---------- */
+.grid{display:grid;gap:14px}
+.card{background:var(--surface);border:1px solid var(--ring);border-radius:16px;padding:18px;box-shadow:var(--shadow);min-width:0}
+.card h2{font-size:14px;font-weight:650;margin:0}
+.card .hd{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px;flex-wrap:wrap}
+.card .hd .note{font-size:12px;color:var(--ink-2)}
+
+/* hero */
+.hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:24px;align-items:center}
+.hero .label{font-size:13px;color:var(--ink-2)}
+.hero .big{font-size:48px;font-weight:650;letter-spacing:-0.02em;line-height:1.1;margin:4px 0 8px}
+.delta{display:inline-flex;align-items:center;gap:4px;font-size:13px;font-weight:600;padding:3px 9px;border-radius:999px}
+.delta.up{background:var(--up-bg)} .delta.down{background:var(--down-bg)}
+.delta svg{width:12px;height:12px}
+.hero .since{font-size:12px;color:var(--ink-2);margin-inline-start:8px}
+.split{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.split .k{font-size:12px;color:var(--ink-2);display:flex;align-items:center;gap:6px}
+.split .v{font-size:18px;font-weight:600;margin-top:2px}
+.meter{display:flex;gap:2px;height:8px;margin-top:14px}
+.meter i{display:block;height:100%;border-radius:999px}
+
+/* KPI tiles */
+.kpis{grid-template-columns:repeat(6,minmax(0,1fr))}
+.kpi .k{font-size:12px;color:var(--ink-2);display:flex;align-items:center;gap:6px}
+.kpi .k svg{width:14px;height:14px;color:var(--ink-3)}
+.kpi .v{font-size:21px;font-weight:650;margin-top:6px;line-height:1.2}
+.kpi .s{font-size:12px;color:var(--ink-2);margin-top:4px}
+.kpi .s b{font-weight:600}
+
+/* layout rows */
+.row2{grid-template-columns:minmax(0,2fr) minmax(0,1fr)}
+.row2b{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+
+/* charts */
+.chart{position:relative;width:100%}
+.chart svg{display:block;width:100%;overflow:visible}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:12px;color:var(--ink-2)}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{width:14px;height:2px;border-radius:2px;display:inline-block}
+.legend i.sw{width:10px;height:10px;border-radius:3px}
+.tip{position:fixed;z-index:50;pointer-events:none;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:10px;
+  box-shadow:0 8px 24px rgba(0,0,0,0.16);padding:9px 11px;font-size:12px;min-width:150px;opacity:0;transition:opacity .08s}
+.tip .t{font-weight:600;margin-bottom:5px}
+.tip .r{display:flex;justify-content:space-between;gap:16px;align-items:center}
+.tip .r span:first-child{display:inline-flex;align-items:center;gap:6px;color:var(--ink-2)}
+.tip i{width:8px;height:8px;border-radius:50%;display:inline-block}
+
+/* allocation */
+.segbar{display:flex;gap:2px;height:28px}
+.segbar div{border-radius:4px;display:flex;align-items:center;padding:0 6px;font-size:11px;font-weight:600;color:#fff;min-width:0;overflow:visible;white-space:nowrap;cursor:default}
+.alloc-list{margin-top:14px;display:flex;flex-direction:column;gap:2px}
+.alloc-list .it{display:grid;grid-template-columns:auto 1fr auto auto;gap:10px;align-items:center;padding:6px 4px;border-radius:8px;font-size:13px}
+.alloc-list .it:hover{background:var(--hover)}
+.alloc-list .sw{width:10px;height:10px;border-radius:3px}
+.alloc-list .pct{color:var(--ink-2);min-width:48px;text-align:left}
+
+/* P&L bars */
+.pl-rows{display:flex;flex-direction:column;gap:6px}
+.pl-row{display:grid;grid-template-columns:64px minmax(0,1fr) 96px;gap:10px;align-items:center;font-size:12px;padding:2px 0;border-radius:6px}
+.pl-row:hover{background:var(--hover)}
+.pl-row .nm{font-weight:600;font-size:13px}
+.pl-track{position:relative;height:16px;direction:ltr}
+.pl-track .mid{position:absolute;left:50%;top:-3px;bottom:-3px;width:1px;background:var(--axis)}
+.pl-track .b{position:absolute;top:1px;height:14px}
+.pl-track .b.neg{right:50%;background:var(--down-mark);border-radius:4px 0 0 4px}
+.pl-track .b.pos{left:50%;background:var(--up-mark);border-radius:0 4px 4px 0}
+.pl-row .val{text-align:left}
+
+/* movers */
+.movers{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.movers h3{font-size:12px;color:var(--ink-2);font-weight:600;margin:0 0 6px}
+.mv{display:flex;justify-content:space-between;align-items:center;padding:7px 4px;border-bottom:1px solid var(--line);font-size:13px}
+.mv:last-child{border-bottom:0}
+
+/* tables */
+.tablewrap{overflow-x:auto;margin:0 -18px;padding:0 18px}
+table{border-collapse:collapse;width:100%}
+th,td{padding:10px 10px;text-align:right;white-space:nowrap;border-bottom:1px solid var(--line)}
+th{font-size:11.5px;color:var(--ink-2);font-weight:600;cursor:pointer;user-select:none;border-bottom:1px solid var(--axis)}
+th.nosort{cursor:default}
+th .arr{font-size:10px;color:var(--accent)}
+tbody tr:hover td{background:var(--hover)}
+tbody tr:last-child td{border-bottom:0}
+tfoot td{font-weight:650;border-top:1px solid var(--axis);border-bottom:0}
+td.n{direction:ltr;text-align:left;font-variant-numeric:tabular-nums}
+th.n{text-align:left}
+.coin{display:flex;align-items:center;gap:9px}
+.coin .av{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-size:10.5px;font-weight:700;color:#fff;flex:none}
+.coin .nm{font-weight:600}
+.coin .ex{font-size:11px;color:var(--ink-2)}
+.pill{display:inline-block;padding:2px 8px;border-radius:999px;font-size:12px;font-weight:600;direction:ltr}
+.pill.up{background:var(--up-bg)} .pill.down{background:var(--down-bg)}
+input.price{width:104px;direction:ltr;text-align:left;padding:4px 7px;background:transparent;border-color:transparent;font-variant-numeric:tabular-nums}
+input.price:hover{border-color:var(--line)}
+input.price:focus{background:var(--surface-2);border-color:var(--accent)}
+input.price.manual{border-color:#fbb315;background:rgba(251,179,21,0.08)}
+.wbar{display:inline-block;width:56px;height:6px;background:var(--line);border-radius:999px;vertical-align:middle;overflow:hidden;margin-inline-end:6px}
+.wbar i{display:block;height:100%;border-radius:999px;background:var(--accent)}
+.side{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:600;padding:2px 8px;border-radius:999px}
+.side.buy{background:var(--up-bg);color:var(--up)} .side.sell{background:var(--down-bg);color:var(--down)}
+.side.dep{background:var(--accent-wash);color:var(--accent)}
+.empty{padding:28px;text-align:center;color:var(--ink-2)}
+
+/* dialog */
+dialog{border:1px solid var(--line);border-radius:16px;padding:0;background:var(--surface);color:var(--ink);width:min(560px,calc(100vw - 32px));box-shadow:0 24px 60px rgba(0,0,0,0.25)}
+dialog::backdrop{background:rgba(10,12,16,0.45)}
+dialog .dh{display:flex;justify-content:space-between;align-items:center;padding:16px 18px;border-bottom:1px solid var(--line)}
+dialog .dh h3{margin:0;font-size:16px}
+dialog .db{padding:18px}
+dialog .df{display:flex;gap:8px;justify-content:flex-start;padding:14px 18px;border-top:1px solid var(--line)}
+.form{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.form label{display:flex;flex-direction:column;gap:5px;font-size:12px;color:var(--ink-2)}
+.form input{direction:ltr}
+.form .full{grid-column:1/-1}
+.hint{font-size:12px;color:var(--ink-2)}
+textarea{width:100%;min-height:160px;direction:ltr;font-family:Consolas,monospace;font-size:12px}
+.status-line{font-size:12px;color:var(--ink-2);display:flex;align-items:center;gap:6px}
+.skel{color:var(--ink-3)}
+
+/* responsive */
+@media (max-width:1150px){ .kpis{grid-template-columns:repeat(3,minmax(0,1fr))} }
+@media (max-width:960px){ .row2,.row2b,.hero{grid-template-columns:1fr} }
+@media (max-width:620px){
+  .wrap{padding:14px 16px 32px}
+  .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .hero .big{font-size:38px}
+  .split{grid-template-columns:1fr 1fr}
+  .movers{grid-template-columns:1fr}
+  .form{grid-template-columns:1fr}
+  .filepill{max-width:100%}
+  .card{padding:16px}
+  .tablewrap{margin:0 -16px;padding:0 16px}
+}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute">
+  <symbol id="i-refresh" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></symbol>
+  <symbol id="i-auto" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 3v18" /><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></symbol>
+  <symbol id="i-file" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/></symbol>
+  <symbol id="i-up" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></symbol>
+  <symbol id="i-down" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12l7 7 7-7"/></symbol>
+  <symbol id="i-chart" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></symbol>
+  <symbol id="i-wallet" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="14" rx="2"/><path d="M16 13h2"/><path d="M3 10h18"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+  <symbol id="i-btc" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 5h6a3 3 0 0 1 0 6H8zM8 11h7a3 3 0 0 1 0 6H8zM8 5v14M10 3v2M14 3v2M10 19v2M14 19v2"/></symbol>
+  <symbol id="i-dd" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7l6 6 4-4 8 8"/><path d="M15 17h6v-6"/></symbol>
+  <symbol id="i-star" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+</svg>
+
+<div class="wrap">
+  <!-- top bar -->
+  <div class="top">
+    <div class="brand">
+      <div class="logo"><svg><use href="#i-chart"/></svg></div>
+      <div>
+        <h1>لوحة المحفظة</h1>
+        <div class="sub" id="status">جارٍ جلب الأسعار…</div>
+      </div>
+    </div>
+    <div class="actions">
+      <div class="menu" id="fileMenu">
+        <button class="filepill" id="filePill" type="button"><span class="dot" id="fileDot"></span><span class="txt" id="fileStatus">—</span></button>
+        <div class="pop hidden" id="filePop">
+          <button class="btn ghost" id="fileOpen"><svg><use href="#i-file"/></svg>فتح ملف CSV للحفظ التلقائي</button>
+          <button class="btn ghost" id="fileNew"><svg><use href="#i-file"/></svg>حفظ في ملف جديد</button>
+          <button class="btn ghost hidden" id="fileReconnect"><svg><use href="#i-refresh"/></svg>إعادة الاتصال بالملف</button>
+          <button class="btn ghost hidden danger" id="fileUnlink"><svg><use href="#i-x"/></svg>فصل الملف</button>
+          <hr style="border:0;border-top:1px solid var(--line);margin:4px 0;width:100%">
+          <button class="btn ghost" id="exportBtn">تصدير CSV</button>
+          <button class="btn ghost" id="importBtn">استيراد CSV</button>
+        </div>
+      </div>
+      <label class="status-line" title="تحديث الأسعار تلقائياً كل دقيقة"><input type="checkbox" id="auto" checked style="margin:0"> كل دقيقة</label>
+      <button class="btn icon" id="themeBtn" title="المظهر"><svg><use href="#i-auto"/></svg></button>
+      <button class="btn icon" id="refresh" title="تحديث الأسعار"><svg><use href="#i-refresh"/></svg></button>
+      <button class="btn primary" id="addBtn"><svg><use href="#i-plus"/></svg>عملية جديدة</button>
+    </div>
+  </div>
+
+  <div class="grid">
+    <!-- hero -->
+    <div class="card hero">
+      <div>
+        <div class="label">قيمة المحفظة الإجمالية</div>
+        <div class="big num" id="heroValue">—</div>
+        <div><span class="delta" id="heroDelta">—</span><span class="since" id="heroSince"></span></div>
+      </div>
+      <div>
+        <div class="split" id="heroSplit"></div>
+        <div class="meter" id="heroMeter"></div>
+      </div>
+    </div>
+
+    <!-- KPI tiles -->
+    <div class="grid kpis" id="kpis"></div>
+
+    <!-- equity chart + allocation -->
+    <div class="grid row2">
+      <div class="card">
+        <div class="hd">
+          <div>
+            <h2>تطور قيمة المحفظة</h2>
+            <div class="note">قيمة يومية بسعر الإغلاق، مقارنةً برأس المال وبشراء BTC بنفس المبالغ</div>
+          </div>
+          <div class="seg" id="rangeSeg">
+            <button data-r="7">7 أيام</button><button data-r="30">30 يوماً</button><button data-r="0" class="on">الكل</button>
+          </div>
+        </div>
+        <div class="legend" id="eqLegend" style="margin-bottom:8px"></div>
+        <div class="chart" id="eqChart"><div class="empty skel">جارٍ تحميل التاريخ…</div></div>
+      </div>
+      <div class="card">
+        <div class="hd"><div><h2>توزيع العملات</h2><div class="note">حصة كل عملة من قيمة العملات (دون النقد)</div></div></div>
+        <div class="segbar" id="allocBar"></div>
+        <div class="alloc-list" id="allocList"></div>
+      </div>
+    </div>
+
+    <!-- P&L by coin + movers -->
+    <div class="grid row2b">
+      <div class="card">
+        <div class="hd"><div><h2>الربح والخسارة حسب العملة</h2><div class="note">غير محقق، بالدولار</div></div>
+          <div class="seg" id="plSeg"><button data-m="usd" class="on">$</button><button data-m="pct">%</button></div>
+        </div>
+        <div class="pl-rows" id="plRows"></div>
+      </div>
+      <div class="card">
+        <div class="hd"><div><h2>حركة آخر 24 ساعة</h2><div class="note" id="moversNote"></div></div></div>
+        <div class="movers" id="movers"></div>
+      </div>
+    </div>
+
+    <!-- holdings -->
+    <div class="card">
+      <div class="hd"><div><h2>المراكز المفتوحة</h2><div class="note">اكتب سعراً في خانة السعر لتثبيته يدوياً، وامسحه للعودة إلى السعر التلقائي</div></div></div>
+      <div class="tablewrap">
+        <table id="holdings" style="min-width:1080px">
+          <thead><tr>
+            <th data-k="coin">العملة</th>
+            <th data-k="qty" class="n">الكمية</th>
+            <th data-k="avg" class="n">سعر التكلفة</th>
+            <th data-k="price" class="n">السعر الحالي</th>
+            <th data-k="ch24" class="n">24 ساعة</th>
+            <th class="nosort">30 يوماً</th>
+            <th data-k="cost" class="n">التكلفة</th>
+            <th data-k="value" class="n">القيمة</th>
+            <th data-k="pnl" class="n">الربح/الخسارة</th>
+            <th data-k="pct" class="n">%</th>
+            <th data-k="be" class="n" title="الارتفاع اللازم للعودة إلى سعر التكلفة">للتعادل</th>
+            <th data-k="weight" class="n">الوزن</th>
+          </tr></thead>
+          <tbody></tbody>
+          <tfoot></tfoot>
+        </table>
+      </div>
+    </div>
+
+    <!-- transactions -->
+    <div class="card">
+      <div class="hd">
+        <div><h2>سجل العمليات</h2><div class="note" id="txNote"></div></div>
+        <div class="actions">
+          <button class="btn sm" id="exportBtn2">تصدير CSV</button>
+          <button class="btn sm" id="importBtn2">استيراد CSV</button>
+          <button class="btn sm danger" id="resetBtn">إعادة الجدول الأصلي</button>
+        </div>
+      </div>
+      <div class="tablewrap">
+        <table id="txs" style="min-width:820px">
+          <thead><tr><th class="nosort">التاريخ</th><th class="nosort">العملة</th><th class="nosort">النوع</th><th class="nosort n">الكمية</th><th class="nosort n">السعر</th><th class="nosort n">الإجمالي</th><th class="nosort n">العمولة</th><th class="nosort"></th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="tip" id="tip"></div>
+
+<!-- add / edit dialog -->
+<dialog id="txDialog">
+  <div class="dh"><h3 id="formTitle">عملية جديدة</h3><button class="btn icon ghost" data-close><svg><use href="#i-x"/></svg></button></div>
+  <div class="db">
+    <div class="form">
+      <label>المنصة
+        <select id="fEx"><option>MEXC</option><option>BINANCE</option><option>OKX</option><option>BYBIT</option><option>GATEIO</option><option value="$CASH">نقد (إيداع/سحب)</option></select>
+      </label>
+      <label>العملة<input id="fCoin" placeholder="AVAX"></label>
+      <label>النوع
+        <select id="fSide"><option value="Buy">شراء</option><option value="Sell">بيع</option><option value="Deposit">إيداع</option><option value="Withdrawal">سحب</option></select>
+      </label>
+      <label>التاريخ<input id="fDate" type="datetime-local"></label>
+      <label>سعر التنفيذ<input id="fPrice" type="number" step="any"></label>
+      <label>المبلغ الإجمالي USDT<input id="fTotal" type="number" step="any" placeholder="اختياري: يحسب الكمية"></label>
+      <label>الكمية<input id="fQty" type="number" step="any"></label>
+      <label>العمولة USDT<input id="fComm" type="number" step="any" value="0"></label>
+      <div class="hint full" id="fHint"></div>
+    </div>
+  </div>
+  <div class="df"><button class="btn primary" id="fSave">إضافة</button><button class="btn" data-close>إلغاء</button></div>
+</dialog>
+
+<!-- import dialog -->
+<dialog id="importDialog">
+  <div class="dh"><h3>استيراد CSV</h3><button class="btn icon ghost" data-close><svg><use href="#i-x"/></svg></button></div>
+  <div class="db">
+    <div class="hint" style="margin-bottom:8px">الصق جدولاً بصيغة TradingView: <span class="num">Symbol,Side,Qty,Fill Price,Commission,Closing Time</span> — أو اختر ملفاً.</div>
+    <textarea id="importText"></textarea>
+    <input type="file" id="importFile" style="margin-top:8px;width:100%">
+  </div>
+  <div class="df"><button class="btn primary" id="importReplace">استبدال السجل كله</button><button class="btn" id="importAppend">إضافة إلى السجل</button></div>
+</dialog>
+
+<script>
+"use strict";
+// ---------- seed data (initial portfolio) ----------
+const SEED_CSV = `Symbol,Side,Qty,Fill Price,Commission,Closing Time
+$CASH,Deposit,36581.44,0,0,2026-09-29 0:00:00
+MEXC:SUPRAUSDT,Buy,539127.56,0.00015418,0,2026-09-30 0:00:00
+MEXC:AVAXUSDT,Buy,290.7230902,8.51714254,0,2026-11-09 0:00:00
+MEXC:FILUSDT,Buy,1290.5309388,0.77564975,0,2026-11-09 0:00:00
+MEXC:LINKUSDT,Buy,187.95081,10.62256662,0,2026-11-09 0:00:00
+MEXC:SEIUSDT,Buy,44797.121208,0.05083362,0,2026-11-09 0:00:00
+MEXC:XPLUSDT,Buy,19037.71393386,0.06285576,0,2026-11-09 0:00:00
+MEXC:DOGEUSDT,Buy,14602.17822996,0.0761407,0,2026-11-10 0:00:00
+MEXC:APTUSDT,Buy,2654.9424948,0.42046485,0,2026-11-12 0:00:00
+BINANCE:WLDUSDT,Buy,3296.94867,0.30300138,0,2026-11-12 0:00:00
+MEXC:PYTHUSDT,Buy,35500.593508,0.07128106,0,2026-11-21 0:00:00
+BINANCE:FETUSDT,Buy,4444.333417,0.14860271,0,2026-11-22 0:00:00`;
+
+const LS_TX = "pnl.txs.v1", LS_MANUAL = "pnl.manual.v1", LS_SORT = "pnl.sort.v1", LS_THEME = "pnl.theme.v1", LS_RANGE = "pnl.range.v1";
+const store = {
+  get(k, d){ try{ const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; }catch(e){ return d; } },
+  set(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
+};
+const $ = (id) => document.getElementById(id);
+
+// ---------- CSV ----------
+function parseCSV(text){
+  const lines = text.trim().split(/\r?\n/).filter(l => l.trim());
+  if(!lines.length) return [];
+  const start = /symbol/i.test(lines[0]) ? 1 : 0;
+  const out = [];
+  for(let i = start; i < lines.length; i++){
+    const c = lines[i].split(/[,;\t]/).map(s => s.trim());
+    if(c.length < 4) continue;
+    const tx = {symbol:c[0].toUpperCase(), side:normSide(c[1]), qty:+c[2], price:+c[3]||0, comm:+c[4]||0, date:normDate(c[5]||"")};
+    if(!tx.side || !isFinite(tx.qty) || tx.qty <= 0) continue;
+    out.push(tx);
+  }
+  return out;
+}
+function normSide(s){
+  s = (s||"").toLowerCase();
+  if(s.startsWith("b")) return "Buy";
+  if(s.startsWith("s")) return "Sell";
+  if(s.startsWith("d")) return "Deposit";
+  if(s.startsWith("w")) return "Withdrawal";
+  return null;
+}
+function normDate(s){
+  const m = s.match(/(\d{4})-(\d{2})-(\d{2})(?:[ T](\d{1,2}):(\d{2})(?::(\d{2}))?)?/);
+  if(!m) return new Date().toISOString().slice(0,19).replace("T"," ");
+  return `${m[1]}-${m[2]}-${m[3]} ${String(m[4]||0).padStart(2,"0")}:${m[5]||"00"}:${m[6]||"00"}`;
+}
+function toCSV(txs){
+  const head = "Symbol,Side,Qty,Fill Price,Commission,Closing Time";
+  return [head, ...txs.map(t => [t.symbol, t.side, t.qty, t.price, t.comm, t.date].join(","))].join("\n");
+}
+
+// ---------- state ----------
+let txs = store.get(LS_TX, null); if(!Array.isArray(txs) || !txs.length) txs = parseCSV(SEED_CSV);
+let manual = store.get(LS_MANUAL, {});           // symbol -> price
+let live = {};                                    // symbol -> {price, ch24, src}
+let hist = null;                                  // {days:[], eq:[], net:[], btc:[], coin:{symbol:[closes]}}
+let histKey = "";
+let sortBy = store.get(LS_SORT, {k:"value", dir:-1});
+let range = store.get(LS_RANGE, 0);
+let plMode = "usd";
+let editIndex = -1;
+function save(){ store.set(LS_TX, txs); writeFile(); }
+
+// ---------- formatting ----------
+const nf = (d) => new Intl.NumberFormat("en-US",{minimumFractionDigits:d, maximumFractionDigits:d});
+const fmtUsd = (x, d=2) => x==null||!isFinite(x) ? "—" : (x<0?"-":"") + "$" + nf(d).format(Math.abs(x));
+const fmtSigned = (x, d=2) => x==null||!isFinite(x) ? "—" : (x>0?"+":x<0?"-":"") + "$" + nf(d).format(Math.abs(x));
+const fmtPct = (x, d=2) => x==null||!isFinite(x) ? "—" : (x>0?"+":"") + nf(d).format(x) + "%";
+function fmtCompact(x){
+  const a = Math.abs(x), s = x<0?"-":"";
+  if(a >= 1e6) return s+"$"+(a/1e6).toFixed(a>=1e7?0:1).replace(/\.0$/,"")+"M";
+  if(a >= 1e3) return s+"$"+(a/1e3).toFixed(a>=1e4?0:1).replace(/\.0$/,"")+"K";
+  return s+"$"+a.toFixed(0);
+}
+function fmtNum(x){ if(x==null) return "—"; const a=Math.abs(x); return nf(a>=1000?2:a>=1?4:2).format(x); }
+function fmtPrice(x){
+  if(x==null) return "—";
+  const a = Math.abs(x);
+  if(a >= 1000) return nf(2).format(x);
+  if(a >= 1) return nf(4).format(x);
+  if(a === 0) return "0";
+  const d = Math.min(10, Math.max(4, 3 - Math.floor(Math.log10(a)) + 2));
+  return x.toFixed(d).replace(/0+$/,"").replace(/\.$/,"");
+}
+const cls = (x) => x==null||!isFinite(x)||Math.abs(x)<1e-9 ? "" : x>0 ? "up" : "down";
+const esc = (s) => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const arrow = (x) => x>0 ? '<svg><use href="#i-up"/></svg>' : x<0 ? '<svg><use href="#i-down"/></svg>' : "";
+const ddmm = (day) => day.slice(8,10) + "/" + day.slice(5,7);
+const ddmmyyyy = (day) => day.slice(8,10) + "/" + day.slice(5,7) + "/" + day.slice(0,4);
+
+// ---------- symbol helpers & stable colors ----------
+function splitSym(sym){
+  const [ex, pair] = sym.includes(":") ? sym.split(":") : ["", sym];
+  const base = pair.replace(/(USDT|USDC|USD|BUSD|FDUSD)$/,"");
+  return {ex, pair, base, quote: pair.slice(base.length) || "USDT"};
+}
+// Color follows the coin, not its price rank: slot order = cost basis of open positions, so it only
+// changes when transactions change. Slots 1-7 are categorical; the rest fold into "other".
+function colorMap(){
+  return compute.lastRows ? compute.lastRows.slice().sort((a,b)=>b.cost-a.cost).map(x=>x.symbol) : [];
+}
+
+// ---------- calculation (weighted-average cost) ----------
+function compute(){
+  const sorted = txs.map((t,i)=>({...t,i})).sort((a,b)=>a.date.localeCompare(b.date) || a.i-b.i);
+  let cash = 0, deposits = 0, withdrawals = 0, realized = 0, fees = 0;
+  const pos = {};
+  for(const t of sorted){
+    if(t.symbol === "$CASH"){
+      if(t.side === "Deposit" || t.side === "Buy"){ cash += t.qty; deposits += t.qty; }
+      else { cash -= t.qty; withdrawals += t.qty; }
+      continue;
+    }
+    const p = pos[t.symbol] ||= {symbol:t.symbol, qty:0, cost:0, realized:0};
+    fees += t.comm;
+    if(t.side === "Buy" || t.side === "Deposit"){
+      const amt = t.qty*t.price;
+      p.qty += t.qty; p.cost += amt + t.comm;
+      if(t.side === "Buy") cash -= amt + t.comm;
+    } else {
+      const avg = p.qty > 0 ? p.cost/p.qty : 0;
+      const q = Math.min(t.qty, p.qty);
+      const r = q*(t.price-avg) - t.comm;
+      p.realized += r; realized += r;
+      p.cost -= avg*q; p.qty -= q;
+      if(p.qty < 1e-12){ p.qty = 0; p.cost = 0; }
+      if(t.side === "Sell") cash += t.qty*t.price - t.comm;
+    }
+  }
+  const rows = [];
+  let value = 0, cost = 0, ch24usd = 0, prev24 = 0;
+  for(const p of Object.values(pos)){
+    if(p.qty <= 0) continue;
+    const m = manual[p.symbol], l = live[p.symbol];
+    const price = m != null ? m : (l ? l.price : null);
+    const v = price != null ? p.qty*price : null;
+    const {ex, base} = splitSym(p.symbol);
+    const ch24 = l && l.ch24 != null ? l.ch24 : null;
+    if(v != null && ch24 != null){ const pv = v/(1+ch24/100); ch24usd += v-pv; prev24 += pv; }
+    rows.push({symbol:p.symbol, coin:base, ex, qty:p.qty, avg:p.cost/p.qty, cost:p.cost, price, ch24,
+      value:v, pnl:v!=null ? v-p.cost : null, pct:v!=null ? (v/p.cost-1)*100 : null,
+      be: v!=null && v < p.cost ? (p.cost/v-1)*100 : (v!=null ? 0 : null),
+      src: m != null ? "يدوي" : (l ? l.src : "—"), manual:m != null});
+    // a position without a price is counted at cost, so it adds no P&L until a price is known
+    cost += p.cost; value += v != null ? v : p.cost;
+  }
+  rows.forEach(r => r.weight = value>0 && r.value!=null ? r.value/value*100 : 0);
+  compute.lastRows = rows;
+  const netIn = deposits - withdrawals;
+  const equity = cash + value;
+  return {rows, cash, deposits, withdrawals, netIn, realized, fees, value, cost, equity, ch24usd,
+    ch24pct: prev24 > 0 ? ch24usd/(prev24 + cash)*100 : null,
+    unreal: value - cost, total: equity - netIn, missing: rows.filter(r=>r.price==null).length};
+}
+
+// ---------- tooltip ----------
+const tip = $("tip");
+function showTip(html, x, y){
+  tip.innerHTML = html; tip.style.opacity = 1;
+  const w = tip.offsetWidth, h = tip.offsetHeight;
+  let left = x + 14, top = y + 14;
+  if(left + w > innerWidth - 8) left = x - w - 14;
+  if(top + h > innerHeight - 8) top = y - h - 14;
+  tip.style.left = Math.max(8,left) + "px"; tip.style.top = Math.max(8,top) + "px";
+}
+function hideTip(){ tip.style.opacity = 0; }
+const tipRow = (label, val, color) => `<div class="r"><span>${color?`<i style="background:${color}"></i>`:""}${label}</span><span class="num tab">${val}</span></div>`;
+
+// ---------- render: hero + KPIs ----------
+function renderTop(r){
+  const totalPct = r.netIn > 0 ? r.total/r.netIn*100 : null;
+  $("heroValue").textContent = fmtUsd(r.equity);
+  const d = $("heroDelta");
+  d.className = "delta " + cls(r.total);
+  d.innerHTML = `${arrow(r.total)}<span class="num">${fmtSigned(r.total)} (${fmtPct(totalPct)})</span>`;
+  const first = txs.map(t=>t.date).sort()[0];
+  $("heroSince").textContent = first ? `منذ ${ddmmyyyy(first.slice(0,10))}` : "";
+
+  const coinsPct = r.equity > 0 ? r.value/r.equity*100 : 0;
+  $("heroSplit").innerHTML = [
+    ["رأس المال الصافي", fmtUsd(r.netIn), null],
+    ["العملات", fmtUsd(r.value), "var(--accent)"],
+    ["النقد USDT", fmtUsd(r.cash), "var(--neutral-mark)"],
+  ].map(([k,v,c]) => `<div><div class="k">${c?`<i style="width:8px;height:8px;border-radius:2px;background:${c};display:inline-block"></i>`:""}${k}</div><div class="v num">${v}</div></div>`).join("");
+  $("heroMeter").innerHTML = r.equity > 0
+    ? `<i style="width:${coinsPct}%;background:var(--accent)" title="عملات ${nf(1).format(coinsPct)}%"></i><i style="flex:1;background:var(--neutral-mark)" title="نقد ${nf(1).format(100-coinsPct)}%"></i>`
+    : "";
+
+  const unrealPct = r.cost > 0 ? r.unreal/r.cost*100 : null;
+  const priced = r.rows.filter(x=>x.pct!=null).sort((a,b)=>b.pct-a.pct);
+  const best = priced[0], worst = priced[priced.length-1];
+  let vsBtc = null, dd = null, ddDay = "";
+  if(hist && hist.eq.length){
+    const btcNow = hist.btc[hist.btc.length-1];
+    if(btcNow > 0 && r.netIn > 0) vsBtc = {mine: totalPct, btc: (btcNow/r.netIn-1)*100};
+    let peak = -Infinity; dd = 0;
+    hist.eq.forEach((v,i) => { const idx = v/hist.net[i]; if(idx>peak) peak=idx; const x = idx/peak-1; if(x<dd){ dd=x; ddDay=hist.days[i]; } });
+    dd *= 100;
+  }
+  const tiles = [
+    {icon:"i-chart", k:"ربح غير محقق", v:fmtSigned(r.unreal), c:cls(r.unreal), s:`<b class="num ${cls(unrealPct)}">${fmtPct(unrealPct)}</b> من تكلفة المراكز`},
+    {icon:"i-check", k:"ربح محقق", v:fmtSigned(r.realized), c:cls(r.realized), s: r.fees ? `عمولات <span class="num">${fmtUsd(r.fees)}</span>` : "من عمليات البيع"},
+    {icon:"i-clock", k:"تغيّر 24 ساعة", v:fmtSigned(r.ch24usd), c:cls(r.ch24usd), s:`<b class="num ${cls(r.ch24pct)}">${fmtPct(r.ch24pct)}</b> من قيمة المحفظة`},
+    {icon:"i-btc", k:"مقابل BTC", v: vsBtc ? `<span class="num ${cls(vsBtc.mine-vsBtc.btc)}">${fmtPct(vsBtc.mine-vsBtc.btc)}</span>` : "—", c:"",
+      s: vsBtc ? `المحفظة <b class="num">${fmtPct(vsBtc.mine)}</b> · BTC <b class="num">${fmtPct(vsBtc.btc)}</b>` : "جارٍ التحميل…"},
+    {icon:"i-dd", k:"أقصى تراجع", v: dd!=null ? fmtPct(dd) : "—", c: dd ? "down" : "", s: dd ? `أدنى نقطة <span class="num">${ddmmyyyy(ddDay)}</span>` : "من أعلى قمة للمحفظة"},
+    {icon:"i-star", k:"الأفضل / الأسوأ", v: best ? `${esc(best.coin)} <span class="${cls(best.pct)} num" style="font-size:14px">${fmtPct(best.pct,1)}</span>` : "—", c:"",
+      s: worst ? `الأسوأ <b>${esc(worst.coin)}</b> <b class="num ${cls(worst.pct)}">${fmtPct(worst.pct,1)}</b>` : ""},
+  ];
+  $("kpis").innerHTML = tiles.map(t => `<div class="card kpi"><div class="k"><svg><use href="#${t.icon}"/></svg>${t.k}</div>
+    <div class="v ${t.c} ${/^[\-+$]/.test(t.v)?"num":""}">${t.v}</div><div class="s">${t.s}</div></div>`).join("");
+}
+
+// ---------- render: allocation ----------
+function renderAlloc(r){
+  const order = colorMap();
+  const rows = r.rows.filter(x=>x.value>0).sort((a,b)=>b.value-a.value);
+  const total = rows.reduce((s,x)=>s+x.value,0);
+  const slotOf = (sym) => { const i = order.indexOf(sym); return i>=0 && i<7 ? i+1 : 0; };
+  const named = [], other = {coin:"أخرى", value:0, items:[]};
+  rows.forEach(x => slotOf(x.symbol) ? named.push(x) : (other.value += x.value, other.items.push(x.coin)));
+  const parts = named.map(x => ({name:x.coin, value:x.value, color:`var(--s${slotOf(x.symbol)})`, dark: slotOf(x.symbol)===4}));
+  if(other.value > 0) parts.push({name:"أخرى", value:other.value, color:"var(--neutral-mark)", dark:false, items:other.items});
+  $("allocBar").innerHTML = total > 0 ? parts.map((p,i) => {
+    const pct = p.value/total*100;
+    return `<div data-i="${i}" style="width:${pct}%;background:${p.color};color:${p.dark?"#0b0b0b":"#fff"}">${pct>=9?nf(0).format(pct)+"%":""}</div>`;
+  }).join("") : "";
+  $("allocBar").onmousemove = e => {
+    const el = e.target.closest("[data-i]"); if(!el) return hideTip();
+    const p = parts[+el.dataset.i];
+    showTip(`<div class="t">${esc(p.name)}</div>${tipRow("القيمة", fmtUsd(p.value))}${tipRow("الحصة", nf(1).format(p.value/total*100)+"%")}${p.items?`<div class="muted" style="margin-top:4px">${p.items.map(esc).join("، ")}</div>`:""}`, e.clientX, e.clientY);
+  };
+  $("allocBar").onmouseleave = hideTip;
+  $("allocList").innerHTML = parts.map(p => `<div class="it"><i class="sw" style="background:${p.color}"></i><span>${esc(p.name)}${p.items?` <span class="muted" style="font-size:11px">(${p.items.length})</span>`:""}</span>
+    <span class="num tab">${fmtUsd(p.value)}</span><span class="pct num tab">${nf(1).format(p.value/total*100)}%</span></div>`).join("");
+}
+
+// ---------- render: P&L by coin (diverging bars) ----------
+function renderPL(r){
+  const key = plMode === "pct" ? "pct" : "pnl";
+  const rows = r.rows.filter(x=>x[key]!=null).sort((a,b)=>b[key]-a[key]);
+  const max = Math.max(1e-9, ...rows.map(x=>Math.abs(x[key])));
+  $("plRows").innerHTML = rows.length ? rows.map(x => {
+    const w = Math.abs(x[key])/max*50;
+    return `<div class="pl-row" data-s="${esc(x.symbol)}"><span class="nm">${esc(x.coin)}</span>
+      <div class="pl-track"><span class="mid"></span><span class="b ${x[key]<0?"neg":"pos"}" style="width:${w}%"></span></div>
+      <span class="val num tab ${cls(x[key])}">${key==="pct"?fmtPct(x.pct):fmtSigned(x.pnl)}</span></div>`;
+  }).join("") : `<div class="empty">لا توجد مراكز مسعّرة</div>`;
+  $("plRows").onmousemove = e => {
+    const el = e.target.closest("[data-s]"); if(!el) return hideTip();
+    const x = r.rows.find(y=>y.symbol===el.dataset.s);
+    showTip(`<div class="t">${esc(x.coin)}</div>${tipRow("التكلفة", fmtUsd(x.cost))}${tipRow("القيمة", fmtUsd(x.value))}${tipRow("الربح/الخسارة", fmtSigned(x.pnl))}${tipRow("النسبة", fmtPct(x.pct))}`, e.clientX, e.clientY);
+  };
+  $("plRows").onmouseleave = hideTip;
+}
+
+// ---------- render: 24h movers ----------
+function renderMovers(r){
+  const rows = r.rows.filter(x=>x.ch24!=null).sort((a,b)=>b.ch24-a.ch24);
+  const gain = rows.filter(x=>x.ch24>0).slice(0,5), loss = rows.filter(x=>x.ch24<=0).reverse().slice(0,5);
+  const none = `<div class="mv muted">لا يوجد</div>`;
+  const item = x => `<div class="mv"><span><b>${esc(x.coin)}</b> <span class="muted num tab" style="font-size:12px">${fmtPrice(x.price)}</span></span><span class="pill ${cls(x.ch24)}">${fmtPct(x.ch24)}</span></div>`;
+  $("movers").innerHTML = rows.length
+    ? `<div><h3>الأعلى ارتفاعاً</h3>${gain.map(item).join("")||none}</div><div><h3>الأكثر انخفاضاً</h3>${loss.map(item).join("")||none}</div>`
+    : `<div class="empty" style="grid-column:1/-1">لا توجد بيانات 24 ساعة بعد</div>`;
+  const up = rows.filter(x=>x.ch24>0).length;
+  $("moversNote").textContent = rows.length ? `${up} من ${rows.length} عملة مرتفعة` : "";
+}
+
+// ---------- sparkline ----------
+function spark(closes){
+  if(!closes || closes.length < 2) return `<span class="muted">—</span>`;
+  const w = 84, h = 26, min = Math.min(...closes), max = Math.max(...closes), span = max-min || 1;
+  const pts = closes.map((v,i) => `${(i/(closes.length-1)*w).toFixed(1)},${(h-2-(v-min)/span*(h-4)).toFixed(1)}`).join(" ");
+  const up = closes[closes.length-1] >= closes[0];
+  const col = up ? "var(--up-mark)" : "var(--down-mark)";
+  const ly = (h-2-(closes[closes.length-1]-min)/span*(h-4)).toFixed(1);
+  return `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" style="direction:ltr;overflow:visible"><polyline points="${pts}" fill="none" style="stroke:${col}" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/><circle cx="${w}" cy="${ly}" r="2.5" style="fill:${col}"/></svg>`;
+}
+
+// ---------- render: holdings ----------
+function renderHoldings(r){
+  const order = colorMap();
+  const rows = r.rows.slice().sort((a,b)=>{
+    const x=a[sortBy.k], y=b[sortBy.k];
+    if(typeof x === "string") return x.localeCompare(y)*sortBy.dir;
+    return ((x??-Infinity)-(y??-Infinity))*sortBy.dir;
+  });
+  const maxW = Math.max(1, ...rows.map(x=>x.weight));
+  $("holdings").querySelector("tbody").innerHTML = rows.length ? rows.map(x => {
+    const i = order.indexOf(x.symbol), col = i>=0 && i<7 ? `var(--s${i+1})` : "var(--ink-3)";
+    const closes = hist && hist.coin[x.symbol] ? hist.coin[x.symbol].slice(-30) : null;
+    if(closes && x.price != null) closes[closes.length-1] = x.price;
+    return `<tr>
+    <td><div class="coin"><span class="av" style="background:${col};${i===3?"color:#0b0b0b":""}">${esc(x.coin.slice(0,3))}</span><div><div class="nm">${esc(x.coin)}</div><div class="ex">${esc(x.ex)} · ${esc(x.src)}</div></div></div></td>
+    <td class="n">${fmtNum(x.qty)}</td>
+    <td class="n">${fmtPrice(x.avg)}</td>
+    <td class="n"><input class="price${x.manual?" manual":""}" data-sym="${esc(x.symbol)}" value="${x.price!=null?fmtPrice(x.price).replace(/,/g,""):""}" placeholder="أدخل سعراً" title="${x.manual?"سعر يدوي — امسحه للعودة إلى التلقائي":"اكتب سعراً لتثبيته يدوياً"}"></td>
+    <td class="n ${cls(x.ch24)}">${fmtPct(x.ch24)}</td>
+    <td>${spark(closes)}</td>
+    <td class="n">${fmtUsd(x.cost)}</td>
+    <td class="n">${fmtUsd(x.value)}</td>
+    <td class="n ${cls(x.pnl)}">${fmtSigned(x.pnl)}</td>
+    <td class="n"><span class="pill ${cls(x.pct)}">${fmtPct(x.pct)}</span></td>
+    <td class="n muted">${x.be ? "+"+nf(1).format(x.be)+"%" : x.be===0 ? "—" : "—"}</td>
+    <td class="n"><span class="wbar"><i style="width:${x.weight/maxW*100}%"></i></span>${nf(1).format(x.weight)}%</td></tr>`;
+  }).join("") : `<tr><td colspan="12" class="empty">لا توجد مراكز مفتوحة — أضف عملية شراء</td></tr>`;
+  const unrealPct = r.cost > 0 ? r.unreal/r.cost*100 : null;
+  $("holdings").querySelector("tfoot").innerHTML = rows.length ? `<tr><td>المجموع (${rows.length} عملة)</td><td></td><td></td><td></td>
+    <td class="n ${cls(r.ch24usd)}">${fmtSigned(r.ch24usd)}</td><td></td>
+    <td class="n">${fmtUsd(r.cost)}</td><td class="n">${fmtUsd(r.value)}</td>
+    <td class="n ${cls(r.unreal)}">${fmtSigned(r.unreal)}</td><td class="n"><span class="pill ${cls(unrealPct)}">${fmtPct(unrealPct)}</span></td><td></td><td></td></tr>` : "";
+  $("holdings").querySelectorAll("th[data-k]").forEach(th => {
+    th.querySelector(".arr")?.remove();
+    if(th.dataset.k === sortBy.k) th.insertAdjacentHTML("beforeend", ` <span class="arr">${sortBy.dir>0?"▲":"▼"}</span>`);
+  });
+}
+
+// ---------- render: transactions ----------
+const SIDE_AR = {Buy:"شراء", Sell:"بيع", Deposit:"إيداع", Withdrawal:"سحب"};
+function renderTxs(){
+  const order = txs.map((t,i)=>({t,i})).sort((a,b)=>b.t.date.localeCompare(a.t.date) || b.i-a.i);
+  $("txs").querySelector("tbody").innerHTML = order.map(({t,i}) => {
+    const cash = t.symbol==="$CASH", total = cash ? t.qty : t.qty*t.price;
+    const {ex, base} = splitSym(t.symbol);
+    const sc = cash ? "dep" : (t.side==="Buy"||t.side==="Deposit" ? "buy" : "sell");
+    return `<tr${i===editIndex?' style="outline:2px solid var(--accent)"':""}>
+    <td class="n muted">${esc(t.date.slice(0,16))}</td>
+    <td>${cash ? "<b>نقد USDT</b>" : `<b>${esc(base)}</b> <span class="muted" style="font-size:11px">${esc(ex)}</span>`}</td>
+    <td><span class="side ${sc}">${SIDE_AR[t.side]}</span></td>
+    <td class="n">${fmtNum(t.qty)}</td><td class="n">${cash?"—":fmtPrice(t.price)}</td>
+    <td class="n">${fmtUsd(total)}</td><td class="n">${t.comm?fmtUsd(t.comm):"—"}</td>
+    <td style="text-align:left"><button class="btn sm ghost" data-edit="${i}">تعديل</button><button class="btn sm ghost danger" data-del="${i}">حذف</button></td></tr>`;
+  }).join("");
+  const buys = txs.filter(t=>t.side==="Buy").length, sells = txs.filter(t=>t.side==="Sell").length;
+  $("txNote").textContent = `${txs.length} عملية · ${buys} شراء · ${sells} بيع`;
+}
+
+// ---------- equity chart ----------
+function renderEquity(){
+  const box = $("eqChart");
+  const series = [
+    {key:"eq", name:"قيمة المحفظة", color:"var(--s1)", area:true},
+    {key:"btc", name:"لو اشتريت BTC", color:"var(--s2)"},
+    {key:"net", name:"رأس المال الصافي", color:"var(--ink-3)", step:true, width:1.5},
+  ];
+  $("eqLegend").innerHTML = series.map(s => `<span><i style="background:${s.color};${s.width?"height:1.5px":""}"></i>${s.name}</span>`).join("");
+  if(!hist || !hist.days.length){ return; }
+  const n0 = hist.days.length, from = range ? Math.max(0, n0 - range) : 0;
+  const days = hist.days.slice(from), data = {};
+  series.forEach(s => data[s.key] = hist[s.key].slice(from));
+  const n = days.length;
+  const W = Math.max(280, box.clientWidth), H = W < 500 ? 220 : 280;
+  const pad = {l:52, r:14, t:10, b:26};
+  const all = series.flatMap(s => data[s.key]).filter(v => isFinite(v));
+  let lo = Math.min(...all), hi = Math.max(...all);
+  const span = (hi-lo) || hi || 1;
+  lo -= span*0.08; hi += span*0.08;
+  const step = niceStep((hi-lo)/4);
+  lo = Math.floor(lo/step)*step; hi = Math.ceil(hi/step)*step;
+  const X = i => pad.l + (n<2 ? 0 : i/(n-1)*(W-pad.l-pad.r));
+  const Y = v => pad.t + (1-(v-lo)/(hi-lo))*(H-pad.t-pad.b);
+  let g = "";
+  for(let v = lo; v <= hi + step/2; v += step){
+    g += `<line x1="${pad.l}" x2="${W-pad.r}" y1="${Y(v)}" y2="${Y(v)}" style="stroke:var(--line)" stroke-width="1"/>`;
+    g += `<text x="${pad.l-8}" y="${Y(v)+4}" text-anchor="end" font-size="11" style="fill:var(--ink-2)" class="tab">${fmtCompact(v)}</text>`;
+  }
+  const ticks = Math.min(n, W < 500 ? 4 : 7);
+  for(let k = 0; k < ticks; k++){
+    const i = ticks<2 ? 0 : Math.round(k*(n-1)/(ticks-1));
+    g += `<text x="${X(i)}" y="${H-6}" text-anchor="${k===0?"start":k===ticks-1?"end":"middle"}" font-size="11" style="fill:var(--ink-2)">${ddmm(days[i])}</text>`;
+  }
+  g += `<line x1="${pad.l}" x2="${W-pad.r}" y1="${H-pad.b}" y2="${H-pad.b}" style="stroke:var(--axis)" stroke-width="1"/>`;
+  const paths = series.slice().reverse().map(s => {
+    const d = data[s.key];
+    let p = "";
+    d.forEach((v,i) => {
+      if(i===0) p += `M${X(i)},${Y(v)}`;
+      else if(s.step) p += `H${X(i)}V${Y(v)}`;
+      else p += `L${X(i)},${Y(v)}`;
+    });
+    let a = "";
+    if(s.area) a = `<path d="${p}L${X(n-1)},${H-pad.b}L${X(0)},${H-pad.b}Z" style="fill:${s.color};opacity:0.10"/>`;
+    return a + `<path d="${p}" fill="none" style="stroke:${s.color}" stroke-width="${s.width||2}" stroke-linejoin="round" stroke-linecap="round"/>`;
+  }).join("");
+  const last = n-1;
+  const endDots = series.filter(s=>!s.step).map(s => `<circle cx="${X(last)}" cy="${Y(data[s.key][last])}" r="4" style="fill:${s.color};stroke:var(--surface)" stroke-width="2"/>`).join("");
+  box.innerHTML = `<svg viewBox="0 0 ${W} ${H}" height="${H}" style="direction:ltr">${g}${paths}${endDots}
+    <g id="eqHover" style="display:none"><line id="eqHl" y1="${pad.t}" y2="${H-pad.b}" style="stroke:var(--axis)" stroke-width="1"/>
+    ${series.map(s=>`<circle data-k="${s.key}" r="4" style="fill:${s.color};stroke:var(--surface)" stroke-width="2"/>`).join("")}</g>
+    <rect x="${pad.l}" y="0" width="${W-pad.l-pad.r}" height="${H}" fill="transparent" id="eqHit"/></svg>`;
+  const svg = box.querySelector("svg"), hov = svg.querySelector("#eqHover");
+  svg.querySelector("#eqHit").onmousemove = e => {
+    const rect = svg.getBoundingClientRect(), px = (e.clientX-rect.left)*(W/rect.width);
+    const i = Math.max(0, Math.min(n-1, Math.round((px-pad.l)/(W-pad.l-pad.r)*(n-1))));
+    hov.style.display = ""; const hl = svg.querySelector("#eqHl"); hl.setAttribute("x1", X(i)); hl.setAttribute("x2", X(i));
+    series.forEach(s => { const c = hov.querySelector(`[data-k="${s.key}"]`); c.setAttribute("cx", X(i)); c.setAttribute("cy", Y(data[s.key][i])); });
+    const pl = data.eq[i] - data.net[i];
+    showTip(`<div class="t">${ddmmyyyy(days[i])}${i===n-1?" (الآن)":""}</div>` + series.map(s=>tipRow(s.name, fmtUsd(data[s.key][i]), s.color)).join("")
+      + `<div style="border-top:1px solid var(--line);margin:5px 0 3px"></div>` + tipRow("الربح/الخسارة", `<span class="${cls(pl)}">${fmtSigned(pl)}</span>`), e.clientX, e.clientY);
+  };
+  svg.querySelector("#eqHit").onmouseleave = () => { hov.style.display = "none"; hideTip(); };
+}
+function niceStep(raw){
+  const p = Math.pow(10, Math.floor(Math.log10(raw||1))), f = raw/p;
+  return (f<=1?1:f<=2?2:f<=2.5?2.5:f<=5?5:10)*p;
+}
+
+// ---------- price history (daily closes) ----------
+const getJSON = (url, ms=8000) => fetch(url, {signal: AbortSignal.timeout(ms)});
+const dayOf = (ms) => new Date(ms).toISOString().slice(0,10);
+async function fetchCloses(sym, startMs){
+  const {pair, base, quote} = splitSym(sym);
+  try{
+    const j = await (await getJSON(`https://api.bybit.com/v5/market/kline?category=spot&symbol=${pair}&interval=D&start=${startMs}&limit=1000`)).json();
+    if(j.retCode === 0 && j.result.list.length) return new Map(j.result.list.map(k => [dayOf(+k[0]), +k[4]]));
+  }catch(e){}
+  try{
+    const j = await (await getJSON(`https://api.gateio.ws/api/v4/spot/candlesticks?currency_pair=${base}_${quote}&interval=1d&from=${Math.floor(startMs/1000)}&to=${Math.floor(Date.now()/1000)}`)).json();
+    if(Array.isArray(j) && j.length) return new Map(j.map(k => [dayOf(+k[0]*1000), +k[2]]));
+  }catch(e){}
+  return new Map();
+}
+let closesCache = {};   // symbol -> Map(day -> close)
+async function loadHistory(force){
+  const syms = [...new Set(txs.filter(t=>t.symbol!=="$CASH").map(t=>t.symbol))];
+  const first = txs.map(t=>t.date).sort()[0];
+  if(!first) { hist = null; return; }
+  const startMs = Date.parse(first.slice(0,10)+"T00:00:00Z") - 2*86400000;
+  const key = first.slice(0,10) + "|" + syms.join(",");
+  if(force || key !== histKey){
+    const need = ["BTCUSDT", ...syms];
+    const res = await Promise.all(need.map(s => fetchCloses(s, startMs).then(m => [s, m])));
+    closesCache = Object.fromEntries(res);
+    histKey = key;
+  }
+  buildHistory();
+}
+// Replays the transactions day by day: value = cash + sum(qty x close). The last day uses live prices.
+function buildHistory(){
+  const first = txs.map(t=>t.date).sort()[0];
+  if(!first){ hist = null; return; }
+  const sorted = txs.map((t,i)=>({...t,i})).sort((a,b)=>a.date.localeCompare(b.date) || a.i-b.i);
+  const today = dayOf(Date.now());
+  const days = [];
+  for(let d = Date.parse(first.slice(0,10)+"T00:00:00Z"); dayOf(d) <= today; d += 86400000) days.push(dayOf(d));
+  const btcC = closesCache["BTCUSDT"] || new Map();
+  const lastKnown = {}, qty = {}, avg = {};
+  let cash = 0, net = 0, btcUnits = 0, lastBtc = null, k = 0;
+  const out = {days, eq:[], net:[], btc:[], coin:{}};
+  for(const day of days){
+    const btcClose = btcC.get(day) ?? lastBtc; if(btcClose) lastBtc = btcClose;
+    while(k < sorted.length && sorted[k].date.slice(0,10) <= day){
+      const t = sorted[k++];
+      if(t.symbol === "$CASH"){
+        const sgn = (t.side==="Deposit"||t.side==="Buy") ? 1 : -1;
+        cash += sgn*t.qty; net += sgn*t.qty;
+        if(lastBtc) btcUnits += sgn*t.qty/lastBtc;
+        continue;
+      }
+      const q = qty[t.symbol] || 0;
+      if(t.side === "Buy" || t.side === "Deposit"){
+        avg[t.symbol] = (q*(avg[t.symbol]||0) + t.qty*t.price)/(q+t.qty);
+        qty[t.symbol] = q + t.qty;
+        if(t.side === "Buy") cash -= t.qty*t.price + t.comm;
+      } else {
+        qty[t.symbol] = Math.max(0, q - t.qty);
+        if(t.side === "Sell") cash += t.qty*t.price - t.comm;
+      }
+    }
+    let v = cash;
+    for(const s in qty){
+      const c = closesCache[s] && closesCache[s].get(day);
+      if(c) lastKnown[s] = c;
+      let p = lastKnown[s] ?? avg[s];
+      if(day === today){ const m = manual[s], l = live[s]; if(m != null) p = m; else if(l) p = l.price; }
+      v += (qty[s]||0) * (p||0);
+    }
+    for(const s in closesCache){
+      if(s === "BTCUSDT") continue;
+      const c = closesCache[s].get(day);
+      if(c != null) (out.coin[s] ||= []).push(c);
+    }
+    out.eq.push(v); out.net.push(net);
+    const btcP = day === today && live["BTCUSDT"] ? live["BTCUSDT"].price : lastBtc;
+    out.btc.push(btcUnits * (btcP || 0));
+  }
+  hist = out;
+}
+
+// ---------- live prices ----------
+// MEXC has no CORS headers, so MEXC pairs are priced from the other exchanges.
+// Each source returns a map PAIR -> {p, ch} (ch = 24h change in %).
+const SOURCES = {
+  BINANCE: async () => {
+    const j = await (await getJSON("https://api.binance.com/api/v3/ticker/24hr?type=MINI")).json();
+    return Object.fromEntries(j.map(x=>[x.symbol, {p:+x.lastPrice, ch: +x.openPrice ? (x.lastPrice/x.openPrice-1)*100 : null}]));
+  },
+  OKX: async () => {
+    const j = await (await getJSON("https://www.okx.com/api/v5/market/tickers?instType=SPOT")).json();
+    return Object.fromEntries(j.data.map(x=>[x.instId.replace("-",""), {p:+x.last, ch: +x.open24h ? (x.last/x.open24h-1)*100 : null}]));
+  },
+  BYBIT: async () => {
+    const j = await (await getJSON("https://api.bybit.com/v5/market/tickers?category=spot")).json();
+    return Object.fromEntries(j.result.list.map(x=>[x.symbol, {p:+x.lastPrice, ch: +x.price24hPcnt*100}]));
+  },
+  GATEIO: async () => {
+    const j = await (await getJSON("https://api.gateio.ws/api/v4/spot/tickers")).json();
+    return Object.fromEntries(j.map(x=>[x.currency_pair.replace("_",""), {p:+x.last, ch: +x.change_percentage}]));
+  },
+};
+let busy = false, again = false, lastFailed = [];
+async function refreshPrices(){
+  if(busy){ again = true; return; } busy = true;
+  $("refresh").classList.add("spin");
+  $("status").textContent = "جارٍ جلب الأسعار…";
+  const syms = [...new Set(txs.filter(t=>t.symbol!=="$CASH").map(t=>t.symbol)), "BINANCE:BTCUSDT"];
+  const names = Object.keys(SOURCES);
+  const results = await Promise.all(names.map(n => SOURCES[n]().then(m=>[n,m]).catch(()=>[n,null])));
+  const maps = Object.fromEntries(results);
+  lastFailed = names.filter(n=>!maps[n]);
+  const next = {};
+  for(const s of syms){
+    const {ex, pair} = splitSym(s);
+    const tryOrder = [ex, ...["BINANCE","BYBIT","GATEIO","OKX"].filter(n=>n!==ex)];
+    for(const n of tryOrder){
+      const q = maps[n] && maps[n][pair];
+      if(q && q.p > 0){ next[s === "BINANCE:BTCUSDT" ? "BTCUSDT" : s] = {price:q.p, ch24: isFinite(q.ch) ? q.ch : null, src:n}; break; }
+    }
+  }
+  live = next;
+  if(hist) buildHistory();
+  renderAll();
+  $("refresh").classList.remove("spin");
+  busy = false;
+  if(again){ again = false; refreshPrices(); }   // a new coin was added while fetching
+}
+function renderStatus(r){
+  const t = new Date().toLocaleTimeString("en-GB", {hour:"2-digit", minute:"2-digit"});
+  const ok = Object.keys(live).length;
+  $("status").innerHTML = ok ? `آخر تحديث <span class="num">${t}</span>` + (lastFailed.length ? ` · مصادر بديلة (لم تستجب <bdi>${lastFailed.join("، ")}</bdi>)` : "")
+    + (r.missing ? ` · <span class="down">${r.missing} عملة بلا سعر</span>` : "") : "تعذّر جلب الأسعار — تحقق من الاتصال";
+}
+
+// ---------- render all ----------
+function renderAll(){
+  const r = compute();
+  renderTop(r); renderAlloc(r); renderPL(r); renderMovers(r); renderHoldings(r); renderTxs(); renderEquity(); renderStatus(r);
+  return r;
+}
+
+// ---------- CSV file on disk (File System Access API, Chrome/Edge) ----------
+// The file is the source of truth when connected; localStorage stays as a backup copy.
+const idb = {
+  db: null,
+  open(){
+    if(this.db) return Promise.resolve(this.db);
+    return new Promise((res, rej) => {
+      const r = indexedDB.open("pnl", 1);
+      r.onupgradeneeded = () => r.result.createObjectStore("kv");
+      r.onsuccess = () => res(this.db = r.result);
+      r.onerror = () => rej(r.error);
+    });
+  },
+  async run(mode, fn){
+    try{
+      const db = await this.open();
+      return await new Promise(res => {
+        const t = db.transaction("kv", mode), req = fn(t.objectStore("kv"));
+        t.oncomplete = () => res(req.result); t.onerror = () => res(undefined);
+      });
+    }catch(e){ return undefined; }
+  },
+  get(k){ return this.run("readonly", s => s.get(k)); },
+  set(k, v){ return this.run("readwrite", s => s.put(v, k)); },
+  del(k){ return this.run("readwrite", s => s.delete(k)); },
+};
+const fsSupported = "showOpenFilePicker" in window;
+let fileHandle = null, fileOk = false, writeChain = Promise.resolve();
+const CSV_TYPES = [{description:"CSV", accept:{"text/csv":[".csv"]}}];
+
+function fileMsg(html, state){
+  $("fileStatus").innerHTML = html;
+  $("fileDot").className = "dot " + (state || "");
+  $("filePill").title = $("fileStatus").textContent;
+}
+function updateFileBar(){
+  const has = !!fileHandle;
+  $("fileReconnect").classList.toggle("hidden", !has || fileOk);
+  $("fileUnlink").classList.toggle("hidden", !has);
+  $("fileOpen").classList.toggle("hidden", has && !fileOk);
+  $("fileNew").classList.toggle("hidden", has && !fileOk);
+  if(!fsSupported) fileMsg("الحفظ في المتصفح فقط", "bad");
+  else if(has && fileOk) fileMsg(`حفظ تلقائي: <bdi>${esc(fileHandle.name)}</bdi>`, "ok");
+  else if(has) fileMsg(`<bdi>${esc(fileHandle.name)}</bdi> غير متصل — اضغط لإعادة الاتصال`, "bad");
+  else fileMsg("الحفظ في المتصفح فقط — اربط ملف CSV", "bad");
+}
+function writeFile(){
+  if(!fileHandle || !fileOk) return;
+  const text = toCSV(txs) + "\n";
+  writeChain = writeChain.then(async () => {
+    try{
+      const w = await fileHandle.createWritable();
+      await w.write(text); await w.close();
+      fileMsg(`حُفظ في <bdi>${esc(fileHandle.name)}</bdi> · <span class="num">${new Date().toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"})}</span>`, "ok");
+    }catch(e){
+      fileOk = false; updateFileBar();
+      fileMsg(`تعذّر الحفظ في الملف — البيانات ما زالت في المتصفح`, "bad");
+    }
+  });
+}
+// Read the connected file and decide which copy wins.
+async function syncFromFile(askOnConflict){
+  const text = await (await fileHandle.getFile()).text();
+  const rows = parseCSV(text);
+  if(!rows.length){ writeFile(); return; }                  // empty file: fill it from the browser copy
+  if(toCSV(rows) === toCSV(txs)) return;
+  if(askOnConflict && !confirm(`الملف فيه ${rows.length} عملية، والمتصفح فيه ${txs.length} عملية، وهما مختلفان.\n\nموافق = استعمال محتوى الملف\nإلغاء = الكتابة فوق الملف بما في المتصفح`)){
+    writeFile(); return;
+  }
+  txs = rows; store.set(LS_TX, txs); dataChanged();
+}
+async function connect(handle, askOnConflict){
+  fileHandle = handle; fileOk = true;
+  await idb.set("fileHandle", handle);
+  updateFileBar();
+  await syncFromFile(askOnConflict);
+}
+$("filePill").onclick = (e) => {
+  e.stopPropagation();
+  if(!fsSupported) return alert("هذا المتصفح لا يدعم الحفظ في ملف. استعمل Chrome أو Edge، أو «تصدير CSV».");
+  $("filePop").classList.toggle("hidden");
+};
+document.addEventListener("click", e => { if(!e.target.closest("#fileMenu")) $("filePop").classList.add("hidden"); });
+$("filePop").addEventListener("click", () => $("filePop").classList.add("hidden"));
+$("fileOpen").onclick = async () => {
+  try{
+    const [h] = await showOpenFilePicker({types:CSV_TYPES, multiple:false});
+    if(await h.requestPermission({mode:"readwrite"}) !== "granted") return fileMsg("لم يُمنح إذن الكتابة في الملف", "bad");
+    await connect(h, true);
+  }catch(e){ if(e.name !== "AbortError") fileMsg(esc(e.message), "bad"); }
+};
+$("fileNew").onclick = async () => {
+  try{
+    const h = await showSaveFilePicker({suggestedName:"portfolio_transactions.csv", types:CSV_TYPES});
+    fileHandle = h; fileOk = true; await idb.set("fileHandle", h);
+    updateFileBar(); writeFile();
+  }catch(e){ if(e.name !== "AbortError") fileMsg(esc(e.message), "bad"); }
+};
+$("fileReconnect").onclick = async () => {
+  try{
+    if(await fileHandle.requestPermission({mode:"readwrite"}) !== "granted") return;
+    fileOk = true; updateFileBar(); await syncFromFile(true);
+  }catch(e){ fileMsg(esc(e.message), "bad"); }
+};
+$("fileUnlink").onclick = async () => {
+  if(!confirm("فصل الملف؟ يبقى الملف على القرص كما هو، وتستمر البيانات في المتصفح فقط.")) return;
+  fileHandle = null; fileOk = false; await idb.del("fileHandle"); updateFileBar();
+};
+async function initFile(){
+  if(!fsSupported){ $("fileOpen").classList.add("hidden"); $("fileNew").classList.add("hidden"); return updateFileBar(); }
+  const h = await idb.get("fileHandle");
+  if(h){
+    fileHandle = h;
+    try{ fileOk = (await h.queryPermission({mode:"readwrite"})) === "granted"; }catch(e){ fileOk = false; }
+    updateFileBar();
+    if(fileOk){ try{ await syncFromFile(false); }catch(e){ fileOk = false; updateFileBar(); } }
+  } else updateFileBar();
+}
+
+// ---------- data changed (transactions edited / imported) ----------
+function dataChanged(){
+  renderAll();
+  const needPrice = txs.some(t => t.symbol!=="$CASH" && !live[t.symbol] && manual[t.symbol]==null);
+  loadHistory(false).then(renderAll);
+  if(needPrice) refreshPrices();
+}
+
+// ---------- theme ----------
+const THEMES = ["auto","light","dark"], THEME_ICON = {auto:"i-auto", light:"i-sun", dark:"i-moon"}, THEME_AR = {auto:"تلقائي", light:"فاتح", dark:"داكن"};
+let theme = store.get(LS_THEME, "auto");
+function applyTheme(){
+  if(theme === "auto") delete document.documentElement.dataset.theme; else document.documentElement.dataset.theme = theme;
+  $("themeBtn").innerHTML = `<svg><use href="#${THEME_ICON[theme]}"/></svg>`;
+  $("themeBtn").title = "المظهر: " + THEME_AR[theme];
+}
+$("themeBtn").onclick = () => { theme = THEMES[(THEMES.indexOf(theme)+1)%3]; store.set(LS_THEME, theme); applyTheme(); };
+applyTheme();
+
+// ---------- events ----------
+$("refresh").onclick = () => refreshPrices();
+let timer = null;
+function setAuto(on){ clearInterval(timer); if(on) timer = setInterval(refreshPrices, 60000); }
+$("auto").onchange = e => setAuto(e.target.checked);
+
+$("rangeSeg").onclick = e => {
+  const b = e.target.closest("button"); if(!b) return;
+  range = +b.dataset.r; store.set(LS_RANGE, range);
+  $("rangeSeg").querySelectorAll("button").forEach(x => x.classList.toggle("on", x===b));
+  renderEquity();
+};
+$("rangeSeg").querySelectorAll("button").forEach(x => x.classList.toggle("on", +x.dataset.r === range));
+$("plSeg").onclick = e => {
+  const b = e.target.closest("button"); if(!b) return;
+  plMode = b.dataset.m;
+  $("plSeg").querySelectorAll("button").forEach(x => x.classList.toggle("on", x===b));
+  renderPL(compute());
+};
+let rsz; new ResizeObserver(() => { clearTimeout(rsz); rsz = setTimeout(renderEquity, 80); }).observe($("eqChart"));
+
+$("holdings").querySelector("thead").onclick = e => {
+  const th = e.target.closest("th[data-k]"); if(!th) return;
+  const k = th.dataset.k;
+  sortBy = sortBy.k===k ? {k, dir:-sortBy.dir} : {k, dir: k==="coin" ? 1 : -1};
+  store.set(LS_SORT, sortBy); renderHoldings(compute());
+};
+$("holdings").querySelector("tbody").addEventListener("change", e => {
+  const inp = e.target.closest("input.price"); if(!inp) return;
+  const v = parseFloat(inp.value.replace(/,/g,""));
+  if(inp.value.trim()==="" || !(v>0)) delete manual[inp.dataset.sym]; else manual[inp.dataset.sym] = v;
+  store.set(LS_MANUAL, manual); if(hist) buildHistory(); renderAll();
+});
+
+// dialogs
+document.querySelectorAll("dialog").forEach(d => {
+  d.addEventListener("click", e => { if(e.target.closest("[data-close]") || e.target === d) d.close(); });
+});
+$("txDialog").addEventListener("close", () => { if(editIndex >= 0){ editIndex = -1; renderTxs(); } });
+
+const F = $;
+function nowLocal(){ const d=new Date(); d.setMinutes(d.getMinutes()-d.getTimezoneOffset()); return d.toISOString().slice(0,16); }
+function openForm(i){
+  editIndex = i;
+  const t = i >= 0 ? txs[i] : null;
+  if(t){
+    const cash = t.symbol==="$CASH", {ex, pair} = splitSym(t.symbol);
+    F("fEx").value = cash ? "$CASH" : (["MEXC","BINANCE","OKX","BYBIT","GATEIO"].includes(ex) ? ex : "MEXC");
+    syncEx();
+    F("fCoin").value = cash ? "" : pair; F("fSide").value = t.side; F("fQty").value = t.qty;
+    F("fPrice").value = t.price || ""; F("fTotal").value = ""; F("fComm").value = t.comm;
+    F("fDate").value = t.date.slice(0,16).replace(" ","T");
+  } else {
+    ["fCoin","fQty","fPrice","fTotal"].forEach(id=>F(id).value="");
+    F("fComm").value = 0; F("fDate").value = nowLocal();
+    if(F("fEx").value === "$CASH") F("fEx").value = "MEXC";
+    F("fSide").value = "Buy"; syncEx();
+  }
+  F("fSave").textContent = t ? "حفظ التعديل" : "إضافة";
+  F("formTitle").textContent = t ? "تعديل عملية" : "عملية جديدة";
+  updateHint(); renderTxs();
+  $("txDialog").showModal();
+  (t ? F("fQty") : F("fCoin")).focus();
+}
+function syncEx(){
+  const cash = F("fEx").value==="$CASH";
+  F("fCoin").disabled = F("fPrice").disabled = F("fTotal").disabled = cash;
+  if(cash && !/Deposit|Withdrawal/.test(F("fSide").value)) F("fSide").value = "Deposit";
+  if(!cash && /Deposit|Withdrawal/.test(F("fSide").value)) F("fSide").value = "Buy";
+}
+function updateHint(){
+  const q = +F("fQty").value, p = +F("fPrice").value, c = +F("fComm").value || 0;
+  const cash = F("fEx").value==="$CASH";
+  F("fHint").innerHTML = cash ? (q>0 ? `المبلغ: <span class="num">${fmtUsd(q)}</span>` : "")
+    : (q>0 && p>0 ? `الإجمالي: <span class="num">${fmtUsd(q*p + (F("fSide").value==="Buy"?c:-c))}</span>` : "");
+}
+F("fEx").onchange = () => { syncEx(); updateHint(); };
+F("fSide").onchange = updateHint;
+F("fTotal").oninput = () => {
+  const tot = +F("fTotal").value, p = +F("fPrice").value;
+  if(tot>0 && p>0) F("fQty").value = +(tot/p).toFixed(8);
+  updateHint();
+};
+F("fPrice").oninput = F("fTotal").oninput;
+F("fQty").oninput = updateHint; F("fComm").oninput = updateHint;
+F("fCoin").addEventListener("blur", () => {
+  // prefill the price with the live price for convenience
+  const coin = F("fCoin").value.trim().toUpperCase().replace(/[^A-Z0-9]/g,"");
+  if(!coin || F("fPrice").value) return;
+  const pair = /(USDT|USDC)$/.test(coin) ? coin : coin+"USDT";
+  const hit = Object.entries(live).find(([s]) => splitSym(s).pair === pair);
+  if(hit){ F("fPrice").value = hit[1].price; updateHint(); }
+});
+F("fSave").onclick = () => {
+  const ex = F("fEx").value, cash = ex==="$CASH";
+  let coin = F("fCoin").value.trim().toUpperCase().replace(/[^A-Z0-9]/g,"");
+  if(!cash && !coin) return alert("اكتب رمز العملة");
+  if(!cash && !/(USDT|USDC)$/.test(coin)) coin += "USDT";
+  const tx = {symbol: cash ? "$CASH" : `${ex}:${coin}`, side:F("fSide").value, qty:+F("fQty").value,
+    price: cash ? 0 : +F("fPrice").value, comm:+F("fComm").value||0, date:normDate((F("fDate").value||nowLocal()).replace("T"," "))};
+  if(!(tx.qty>0)) return alert("الكمية غير صحيحة");
+  if(!cash && !(tx.price>0) && tx.side!=="Deposit") return alert("السعر غير صحيح");
+  if(editIndex>=0) txs[editIndex] = tx; else txs.push(tx);
+  editIndex = -1; save(); $("txDialog").close(); dataChanged();
+};
+$("addBtn").onclick = () => openForm(-1);
+
+$("txs").querySelector("tbody").onclick = e => {
+  const b = e.target.closest("button"); if(!b) return;
+  if(b.dataset.del != null){
+    const i = +b.dataset.del, t = txs[i];
+    if(!confirm(`حذف العملية: ${SIDE_AR[t.side]} ${t.symbol} ${t.qty}؟`)) return;
+    txs.splice(i,1); save(); dataChanged();
+  } else if(b.dataset.edit != null) openForm(+b.dataset.edit);
+};
+
+function exportCSV(){
+  const blob = new Blob([toCSV(txs)+"\n"], {type:"text/csv"});
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob); a.download = `portfolio_${new Date().toISOString().slice(0,10)}.csv`; a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href), 1000);
+}
+$("exportBtn").onclick = $("exportBtn2").onclick = exportCSV;
+$("importBtn").onclick = $("importBtn2").onclick = () => { $("importText").value = ""; $("importDialog").showModal(); };
+$("importFile").onchange = async e => { const f = e.target.files[0]; if(f) $("importText").value = await f.text(); };
+function doImport(replace){
+  const rows = parseCSV($("importText").value);
+  if(!rows.length) return alert("لم أجد أي عملية صالحة في النص");
+  if(replace && !confirm(`استبدال السجل الحالي (${txs.length} عملية) بـ ${rows.length} عملية؟`)) return;
+  txs = replace ? rows : txs.concat(rows);
+  save(); $("importDialog").close(); dataChanged();
+}
+$("importReplace").onclick = () => doImport(true);
+$("importAppend").onclick = () => doImport(false);
+$("resetBtn").onclick = () => {
+  if(!confirm("إعادة السجل إلى الجدول الأصلي وحذف كل التعديلات؟")) return;
+  txs = parseCSV(SEED_CSV); manual = {}; save(); store.set(LS_MANUAL, manual); dataChanged();
+};
+
+// ---------- start ----------
+renderAll();
+Promise.all([refreshPrices(), loadHistory(false)]).then(() => { buildHistory(); renderAll(); });
+setAuto(true);
+initFile();
+setInterval(() => loadHistory(true).then(renderAll), 30*60000);   // refresh daily closes every 30 min
+</script>
+</body>
+</html>
